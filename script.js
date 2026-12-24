@@ -30,7 +30,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const firebaseApp = initializeApp(window.firebaseConfig);
 
     const RECAPTCHA_ENTERPRISE_SITE_KEY =
-        "PASTE_YOUR_RECAPTCHA_ENTERPRISE_SITE_KEY_ID_HERE";
+        "6LfI2U8uAAAAALjIJlooMzz7clbRob01XIMIdZ05";
 
     if (RECAPTCHA_ENTERPRISE_SITE_KEY.startsWith("PASTE_")) {
         console.error("Add your reCAPTCHA Enterprise site key ID in script.js.");
