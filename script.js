@@ -39,7 +39,7 @@ document.addEventListener("DOMContentLoaded", () => {
         // Replace this with your actual Google Cloud
         // reCAPTCHA Enterprise SITE KEY ID.
         const RECAPTCHA_ENTERPRISE_SITE_KEY =
-            "PASTE_YOUR_ACTUAL_SITE_KEY_ID_HERE";
+            "6LfI2U8uAAAAALjIJlooMzz7clbRob01XIMIdZ05";
 
         if (
             !RECAPTCHA_ENTERPRISE_SITE_KEY ||
