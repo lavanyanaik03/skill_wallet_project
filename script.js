@@ -1,8 +1,10 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
+
 import {
     initializeAppCheck,
     ReCaptchaEnterpriseProvider
 } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app-check.js";
+
 import {
     getAI,
     getGenerativeModel,
@@ -11,59 +13,87 @@ import {
 
 "use strict";
 
-/* =====================================
-   TRUTHLENS - MAIN JAVASCRIPT
-===================================== */
+/* =========================================
+   TRUTHLENS
+   See Beyond the Image.
+========================================= */
 
 document.addEventListener("DOMContentLoaded", () => {
 
     /* =====================================
-       FIREBASE INITIALIZATION
+       FIREBASE CONFIGURATION
     ===================================== */
 
     if (!window.firebaseConfig) {
-        console.error("Firebase configuration was not loaded. Check config.js.");
-        alert("TruthLens could not load its Firebase configuration.");
+        console.error("Firebase configuration missing.");
+        alert("Firebase configuration could not be loaded.");
         return;
     }
 
-    const firebaseApp = initializeApp(window.firebaseConfig);
+    let model;
 
-    const RECAPTCHA_ENTERPRISE_SITE_KEY =
-        "6LfI2U8uAAAAALjIJlooMzz7clbRob01XIMIdZ05";
+    try {
 
-    if (RECAPTCHA_ENTERPRISE_SITE_KEY.startsWith("PASTE_")) {
-        console.error("Add your reCAPTCHA Enterprise site key ID in script.js.");
+        const firebaseApp = initializeApp(window.firebaseConfig);
+
+        // Replace this with your actual Google Cloud
+        // reCAPTCHA Enterprise SITE KEY ID.
+        const RECAPTCHA_ENTERPRISE_SITE_KEY =
+            "PASTE_YOUR_ACTUAL_SITE_KEY_ID_HERE";
+
+        if (
+            !RECAPTCHA_ENTERPRISE_SITE_KEY ||
+            RECAPTCHA_ENTERPRISE_SITE_KEY.includes("PASTE_")
+        ) {
+            throw new Error(
+                "Your reCAPTCHA Enterprise site key is missing."
+            );
+        }
+
+        initializeAppCheck(firebaseApp, {
+            provider: new ReCaptchaEnterpriseProvider(
+                RECAPTCHA_ENTERPRISE_SITE_KEY
+            ),
+            isTokenAutoRefreshEnabled: true
+        });
+
+        const firebaseAI = getAI(firebaseApp, {
+            backend: new GoogleAIBackend(),
+            useLimitedUseAppCheckTokens: true
+        });
+
+        model = getGenerativeModel(firebaseAI, {
+            model: "gemini-3.5-flash-lite"
+        });
+
+        console.log("TruthLens Firebase initialized.");
+
+    } catch (error) {
+
+        console.error("Firebase initialization failed:", error);
+
+        alert(
+            "Firebase initialization failed. Check your Firebase and App Check configuration."
+        );
+
+        return;
     }
 
-    initializeAppCheck(firebaseApp, {
-        provider: new ReCaptchaEnterpriseProvider(
-            RECAPTCHA_ENTERPRISE_SITE_KEY
-        ),
-        isTokenAutoRefreshEnabled: true
-    });
-
-    const firebaseAI = getAI(firebaseApp, {
-        backend: new GoogleAIBackend(),
-        useLimitedUseAppCheckTokens: true
-    });
-
-    const model = getGenerativeModel(firebaseAI, {
-        model: "gemini-3.5-flash-lite"
-    });
 
     /* =====================================
-       DOM ELEMENTS
+       ELEMENT REFERENCES
     ===================================== */
 
-    const $ = (id) => document.getElementById(id);
+    const $ = id => document.getElementById(id);
 
     const imageInput = $("imageInput");
     const uploadBox = $("uploadBox");
     const browseButton = $("browseButton");
+
     const uploadPlaceholder = $("uploadPlaceholder");
     const imagePreview = $("imagePreview");
     const previewImage = $("previewImage");
+
     const fileName = $("fileName");
     const removeImage = $("removeImage");
 
@@ -72,8 +102,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const contextInput = $("contextInput");
 
     const analyzeButton = $("analyzeButton");
+
     const resultsContainer = $("resultsContainer");
     const historyList = $("historyList");
+
     const downloadReport = $("downloadReport");
 
     let selectedFile = null;
@@ -89,6 +121,7 @@ document.addEventListener("DOMContentLoaded", () => {
         "image/webp"
     ];
 
+
     /* =====================================
        NAVIGATION
     ===================================== */
@@ -97,61 +130,91 @@ document.addEventListener("DOMContentLoaded", () => {
     const navLinks = $("navLinks");
 
     menuToggle?.addEventListener("click", () => {
+
         const isOpen = navLinks.classList.toggle("active");
-        menuToggle.setAttribute("aria-expanded", String(isOpen));
+
+        menuToggle.setAttribute(
+            "aria-expanded",
+            String(isOpen)
+        );
+
     });
 
     navLinks?.querySelectorAll("a").forEach(link => {
+
         link.addEventListener("click", () => {
+
             navLinks.classList.remove("active");
-            menuToggle?.setAttribute("aria-expanded", "false");
+
+            menuToggle?.setAttribute(
+                "aria-expanded",
+                "false"
+            );
+
         });
+
     });
+
 
     /* =====================================
        CHARACTER COUNTERS
     ===================================== */
 
     function updateCounter(input, counter) {
+
         if (!input || !counter) return;
 
         counter.textContent = input.value.length;
 
         input.addEventListener("input", () => {
+
             counter.textContent = input.value.length;
+
         });
+
     }
 
     updateCounter(captionInput, $("captionCount"));
     updateCounter(claimInput, $("claimCount"));
+
 
     /* =====================================
        IMAGE UPLOAD
     ===================================== */
 
     browseButton?.addEventListener("click", () => {
+
         imageInput.click();
+
     });
 
     imageInput?.addEventListener("change", event => {
+
         const file = event.target.files?.[0];
 
         if (file) {
             handleImage(file);
         }
+
     });
 
     function handleImage(file) {
 
         if (!ALLOWED_TYPES.includes(file.type)) {
+
             alert("Please upload a JPG, PNG or WEBP image.");
+
             imageInput.value = "";
+
             return;
         }
 
         if (file.size > MAX_FILE_SIZE) {
+
             alert("Image size must not exceed 10 MB.");
+
             imageInput.value = "";
+
             return;
         }
 
@@ -160,19 +223,27 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         selectedFile = file;
+
         imageURL = URL.createObjectURL(file);
 
         previewImage.src = imageURL;
+
         fileName.textContent = file.name;
 
         uploadPlaceholder.hidden = true;
+
         imagePreview.hidden = false;
 
         currentReport = null;
+
         downloadReport.disabled = true;
 
         showEmptyResults();
+
+        resetAnalysis();
+
     }
+
 
     /* =====================================
        REMOVE IMAGE
@@ -183,50 +254,70 @@ document.addEventListener("DOMContentLoaded", () => {
     function clearImage() {
 
         if (imageURL) {
+
             URL.revokeObjectURL(imageURL);
+
             imageURL = null;
+
         }
 
         selectedFile = null;
+
         imageInput.value = "";
 
         previewImage.removeAttribute("src");
 
         imagePreview.hidden = true;
+
         uploadPlaceholder.hidden = false;
 
         currentReport = null;
+
         downloadReport.disabled = true;
 
         showEmptyResults();
+
         resetAnalysis();
+
     }
+
 
     /* =====================================
        DRAG AND DROP
     ===================================== */
 
     uploadBox?.addEventListener("dragover", event => {
+
         event.preventDefault();
+
         uploadBox.classList.add("drag-active");
+
     });
 
     uploadBox?.addEventListener("dragleave", () => {
+
         uploadBox.classList.remove("drag-active");
+
     });
 
     uploadBox?.addEventListener("drop", event => {
 
         event.preventDefault();
+
         uploadBox.classList.remove("drag-active");
 
         const file = event.dataTransfer.files?.[0];
 
         if (file) {
+
             handleImage(file);
+
             imageInput.value = "";
+
         }
+
     });
+
 
     /* =====================================
        IMAGE METADATA INSPECTION
@@ -234,44 +325,58 @@ document.addEventListener("DOMContentLoaded", () => {
 
     async function inspectImageMetadata(file) {
 
-        const result = {
+        const metadata = {
+
             filename: file.name,
+
             fileSize: file.size,
+
             mimeType: file.type,
+
             lastModified: file.lastModified
                 ? new Date(file.lastModified).toISOString()
                 : null,
+
             width: null,
+
             height: null,
-            exifStatus: "NOT_AVAILABLE"
+
+            exifStatus: "FULL EXIF EXTRACTION NOT CONFIGURED"
+
         };
+
+        const image = new Image();
+
+        const url = URL.createObjectURL(file);
 
         try {
 
-            const image = new Image();
-            const url = URL.createObjectURL(file);
-
             await new Promise((resolve, reject) => {
+
                 image.onload = resolve;
-                image.onerror = reject;
+
+                image.onerror = () => {
+                    reject(new Error("Image could not be decoded."));
+                };
+
                 image.src = url;
+
             });
 
-            result.width = image.naturalWidth;
-            result.height = image.naturalHeight;
+            metadata.width = image.naturalWidth;
+
+            metadata.height = image.naturalHeight;
+
+        } finally {
 
             URL.revokeObjectURL(url);
 
-            result.exifStatus =
-                "FULL EXIF EXTRACTION NOT CONFIGURED";
-
-        } catch (error) {
-
-            result.exifStatus = "IMAGE INSPECTION FAILED";
         }
 
-        return result;
+        return metadata;
+
     }
+
 
     /* =====================================
        FILE SIZE FORMAT
@@ -288,7 +393,9 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+
     }
+
 
     /* =====================================
        ANALYSIS STATUS
@@ -314,7 +421,9 @@ document.addEventListener("DOMContentLoaded", () => {
             if (element) {
                 element.textContent = "Pending";
             }
+
         });
+
     }
 
     function updateStage(stage, status) {
@@ -326,24 +435,9 @@ document.addEventListener("DOMContentLoaded", () => {
         if (element) {
             element.textContent = status;
         }
+
     }
 
-    /* =====================================
-       EMPTY RESULTS
-    ===================================== */
-
-    function showEmptyResults() {
-
-        resultsContainer.innerHTML = `
-            <div class="empty-results">
-                <span>◎</span>
-                <h3>Awaiting Verification</h3>
-                <p>
-                    Your findings will appear here after an actual analysis.
-                </p>
-            </div>
-        `;
-    }
 
     /* =====================================
        HTML SECURITY
@@ -354,31 +448,77 @@ document.addEventListener("DOMContentLoaded", () => {
         return String(value ?? "").replace(
             /[&<>"']/g,
             character => ({
+
                 "&": "&amp;",
+
                 "<": "&lt;",
+
                 ">": "&gt;",
+
                 '"': "&quot;",
+
                 "'": "&#039;"
+
             })[character]
         );
+
     }
 
+
     /* =====================================
-       METADATA RESULT
+       EMPTY RESULTS
+    ===================================== */
+
+    function showEmptyResults() {
+
+        if (!resultsContainer) return;
+
+        resultsContainer.innerHTML = `
+
+            <div class="empty-results">
+
+                <span>◎</span>
+
+                <h3>Awaiting Verification</h3>
+
+                <p>
+                    Your findings will appear here
+                    after an actual analysis.
+                </p>
+
+            </div>
+
+        `;
+
+    }
+
+
+    /* =====================================
+       IMAGE METADATA DISPLAY
     ===================================== */
 
     function displayMetadata(metadata) {
 
         return `
+
             <div class="result-evidence">
 
                 <h3>Image Properties</h3>
 
-                <p>Filename: ${escapeHTML(metadata.filename)}</p>
+                <p>
+                    Filename:
+                    ${escapeHTML(metadata.filename)}
+                </p>
 
-                <p>File type: ${escapeHTML(metadata.mimeType)}</p>
+                <p>
+                    File type:
+                    ${escapeHTML(metadata.mimeType)}
+                </p>
 
-                <p>File size: ${formatFileSize(metadata.fileSize)}</p>
+                <p>
+                    File size:
+                    ${formatFileSize(metadata.fileSize)}
+                </p>
 
                 <p>
                     Dimensions:
@@ -387,9 +527,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 <p>
                     Last modified:
-                    ${metadata.lastModified
-                        ? escapeHTML(metadata.lastModified)
-                        : "Not available"}
+                    ${escapeHTML(metadata.lastModified || "Unavailable")}
                 </p>
 
                 <p>
@@ -398,25 +536,28 @@ document.addEventListener("DOMContentLoaded", () => {
                 </p>
 
             </div>
+
         `;
+
     }
 
+
     /* =====================================
-       VERIFICATION RESULT
+       DISPLAY ANALYSIS RESULTS
     ===================================== */
 
     function displayResults(report) {
 
         const ai = report.aiAnalysis || {};
 
-        const allowedVerdicts = [
+        const permittedVerdicts = [
             "TRUE",
             "MISLEADING",
             "FALSE",
             "INSUFFICIENT EVIDENCE"
         ];
 
-        const verdict = allowedVerdicts.includes(ai.verdict)
+        const verdict = permittedVerdicts.includes(ai.verdict)
             ? ai.verdict
             : "INSUFFICIENT EVIDENCE";
 
@@ -429,19 +570,19 @@ document.addEventListener("DOMContentLoaded", () => {
             : [];
 
         resultsContainer.innerHTML = `
+
             <div class="result-card">
 
                 <span class="result-verdict">
+
                     ${escapeHTML(verdict)}
+
                 </span>
 
                 <h3>AI Visual Assessment</h3>
 
                 <p>
-                    ${escapeHTML(
-                        ai.summary ||
-                        "The AI could not provide a supported assessment."
-                    )}
+                    ${escapeHTML(ai.summary || "No summary available.")}
                 </p>
 
                 <div class="result-evidence">
@@ -450,10 +591,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
                     ${
                         observations.length
-                            ? `<ul>${observations.map(
-                                item => `<li>${escapeHTML(item)}</li>`
-                            ).join("")}</ul>`
-                            : "<p>No specific observations returned.</p>"
+                        ? `
+                            <ul>
+                                ${observations.map(item =>
+                                    `<li>${escapeHTML(item)}</li>`
+                                ).join("")}
+                            </ul>
+                        `
+                        : "<p>No specific observations returned.</p>"
                     }
 
                 </div>
@@ -464,8 +609,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                     <p>
                         ${escapeHTML(
-                            ai.claimAssessment ||
-                            "No claim assessment available."
+                            ai.claimAssessment || "No assessment available."
                         )}
                     </p>
 
@@ -477,10 +621,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
                     ${
                         limitations.length
-                            ? `<ul>${limitations.map(
-                                item => `<li>${escapeHTML(item)}</li>`
-                            ).join("")}</ul>`
-                            : "<p>AI visual analysis alone cannot verify an image's original source or historical context.</p>"
+                        ? `
+                            <ul>
+                                ${limitations.map(item =>
+                                    `<li>${escapeHTML(item)}</li>`
+                                ).join("")}
+                            </ul>
+                        `
+                        : "<p>External evidence was not independently checked.</p>"
                     }
 
                 </div>
@@ -489,21 +637,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 <p>
                     <strong>Important:</strong>
-                    AI image analysis is not proof of authenticity.
+                    AI visual analysis is not proof of authenticity.
                     Verify important claims using independent sources.
                 </p>
 
             </div>
+
         `;
 
         $("results")?.scrollIntoView({
             behavior: "smooth",
             block: "start"
         });
+
     }
 
+
     /* =====================================
-       IMAGE TO BASE64
+       CONVERT IMAGE TO BASE64
     ===================================== */
 
     function fileToBase64(file) {
@@ -519,17 +670,23 @@ document.addEventListener("DOMContentLoaded", () => {
                 resolve(
                     result.substring(result.indexOf(",") + 1)
                 );
+
             };
 
             reader.onerror = () => {
+
                 reject(
                     new Error("Could not read the selected image.")
                 );
+
             };
 
             reader.readAsDataURL(file);
+
         });
+
     }
+
 
     /* =====================================
        GEMINI AI IMAGE ANALYSIS
@@ -546,49 +703,78 @@ document.addEventListener("DOMContentLoaded", () => {
         const base64 = await fileToBase64(file);
 
         const prompt = `
-You are TruthLens, an image-analysis assistant.
 
-Examine the supplied image and the information provided by the user.
+You are TruthLens, an AI-powered visual analysis assistant.
 
-Caption: ${caption || "Not provided"}
+Examine the supplied image carefully.
 
-Claim: ${claim || "Not provided"}
+USER CAPTION:
+${caption || "Not provided"}
 
-Context: ${context || "Not provided"}
+USER CLAIM:
+${claim || "Not provided"}
 
-Selected analysis options: ${options.join(", ")}
+ADDITIONAL CONTEXT:
+${context || "Not provided"}
 
-Return ONLY valid JSON with this exact shape:
+SELECTED ANALYSIS OPTIONS:
+${options.join(", ")}
+
+Return ONLY valid JSON with these exact keys:
 
 {
-    "verdict": "TRUE|MISLEADING|FALSE|INSUFFICIENT EVIDENCE",
-    "summary": "...",
-    "observations": ["..."],
-    "claimAssessment": "...",
-    "limitations": ["..."]
+    "verdict": "TRUE, MISLEADING, FALSE, or INSUFFICIENT EVIDENCE",
+    "summary": "A concise explanation",
+    "observations": [
+        "Visible observation 1",
+        "Visible observation 2"
+    ],
+    "claimAssessment": "Assessment of the submitted claim",
+    "limitations": [
+        "Limitation 1",
+        "Limitation 2"
+    ]
 }
 
 IMPORTANT RULES:
 
-1. Be conservative and evidence-based.
-2. Do not invent sources, dates, locations or EXIF data.
-3. Do not invent reverse-image-search results.
-4. Do not claim an image is AI-generated or manipulated with certainty based only on visual appearance.
-5. If the claim cannot be independently verified from the image and supplied context, use INSUFFICIENT EVIDENCE.
-6. Clearly state that this is visual AI assessment, not independent verification.
-7. Do not present assumptions as confirmed facts.
+1. Examine only what is actually visible in the image.
+
+2. Never invent sources, dates, locations or EXIF information.
+
+3. Never claim reverse image search was performed.
+
+4. Never invent external evidence.
+
+5. Do not claim AI generation or manipulation with certainty
+   based only on visual appearance.
+
+6. If the image cannot establish the submitted claim,
+   use INSUFFICIENT EVIDENCE.
+
+7. TRUE means the claim is supported by visible content.
+
+8. FALSE or MISLEADING should only be used when the
+   supplied claim clearly conflicts with visible content.
+
+9. Clearly explain uncertainty.
+
+10. This is visual AI assessment, not independent fact verification.
+
 `;
 
+
         const result = await model.generateContent([
-            {
-                text: prompt
-            },
+
+            { text: prompt },
+
             {
                 inlineData: {
                     mimeType: file.type,
                     data: base64
                 }
             }
+
         ]);
 
         const responseText = result.response.text()
@@ -596,53 +782,97 @@ IMPORTANT RULES:
             .replace(/^```(?:json)?\s*/i, "")
             .replace(/\s*```$/, "");
 
+        let aiAnalysis;
+
         try {
-            return JSON.parse(responseText);
-        } catch {
+
+            aiAnalysis = JSON.parse(responseText);
+
+        } catch (error) {
+
+            console.error("Gemini response:", responseText);
+
             throw new Error(
-                "Gemini returned an unreadable response. Please try again."
+                "Gemini returned an invalid response format."
             );
+
         }
+
+        const permitted = [
+            "TRUE",
+            "MISLEADING",
+            "FALSE",
+            "INSUFFICIENT EVIDENCE"
+        ];
+
+        aiAnalysis.verdict = String(
+            aiAnalysis.verdict || ""
+        ).toUpperCase();
+
+        if (!permitted.includes(aiAnalysis.verdict)) {
+
+            aiAnalysis.verdict = "INSUFFICIENT EVIDENCE";
+
+        }
+
+        return aiAnalysis;
+
     }
+
 
     /* =====================================
        START ANALYSIS
     ===================================== */
 
-    analyzeButton?.addEventListener("click", startAnalysis);
+    analyzeButton?.addEventListener(
+        "click",
+        startAnalysis
+    );
 
     async function startAnalysis() {
 
         if (analysisRunning) return;
 
         if (!selectedFile) {
+
             alert("Please upload an image first.");
+
             return;
+
         }
 
         if (
-            !claimInput.value.trim() &&
-            !captionInput.value.trim()
+            !captionInput.value.trim() &&
+            !claimInput.value.trim()
         ) {
+
             alert("Please enter a caption or claim.");
+
             return;
+
         }
 
         const selectedOptions = [
+
             ...document.querySelectorAll(
                 'input[name="analysis"]:checked'
             )
+
         ].map(input => input.value);
 
         if (!selectedOptions.length) {
+
             alert("Please select at least one analysis option.");
+
             return;
+
         }
 
         analysisRunning = true;
 
         analyzeButton.disabled = true;
-        analyzeButton.textContent = "INSPECTING IMAGE...";
+
+        analyzeButton.textContent = "ANALYSING WITH GEMINI...";
 
         resetAnalysis();
 
@@ -655,28 +885,41 @@ IMPORTANT RULES:
 
             updateStage("image", "Reading image...");
 
-            const metadata = await inspectImageMetadata(selectedFile);
-
-            updateStage("image", "Completed");
-            updateStage("metadata", "Completed");
-            updateStage("visual", "Sending to Gemini...");
-
-            const aiAnalysis = await analyzeWithGemini(
-                selectedFile,
-                captionInput.value.trim(),
-                claimInput.value.trim(),
-                contextInput.value.trim(),
-                selectedOptions
+            const metadata = await inspectImageMetadata(
+                selectedFile
             );
 
-            [
-                "visual",
-                "claims",
-                "evidence",
-                "verdict"
-            ].forEach(stage => {
-                updateStage(stage, "Completed");
-            });
+            updateStage("image", "Completed");
+
+            updateStage("metadata", "Completed");
+
+            updateStage("visual", "Sending to Gemini...");
+
+            updateStage("claims", "Waiting...");
+
+            updateStage("evidence", "Not independently checked");
+
+            const aiAnalysis = await analyzeWithGemini(
+
+                selectedFile,
+
+                captionInput.value.trim(),
+
+                claimInput.value.trim(),
+
+                contextInput.value.trim(),
+
+                selectedOptions
+
+            );
+
+            updateStage("visual", "Completed");
+
+            updateStage("claims", "Completed");
+
+            updateStage("evidence", "AI visual assessment only");
+
+            updateStage("verdict", "Completed");
 
             currentReport = {
 
@@ -700,13 +943,12 @@ IMPORTANT RULES:
 
                 aiAnalysis: aiAnalysis,
 
-                verdict: aiAnalysis.verdict ||
-                    "INSUFFICIENT EVIDENCE",
+                verdict: aiAnalysis.verdict,
 
                 analysisDate: new Date().toISOString(),
 
-                status:
-                    "GEMINI VISUAL ANALYSIS; EXTERNAL EVIDENCE NOT CHECKED"
+                status: "GEMINI VISUAL ANALYSIS ONLY"
+
             };
 
             displayResults(currentReport);
@@ -715,15 +957,20 @@ IMPORTANT RULES:
 
             downloadReport.disabled = false;
 
+            console.log("TruthLens analysis completed.");
+
         } catch (error) {
 
-            console.error("Analysis error:", error);
-
-            alert(
-                "Image inspection could not be completed. Please try again."
-            );
+            console.error("TruthLens analysis failed:", error);
 
             resetAnalysis();
+
+            const message = error?.message || String(error);
+
+            alert(
+                "TruthLens could not complete the analysis.\n\n" +
+                message
+            );
 
         } finally {
 
@@ -732,8 +979,11 @@ IMPORTANT RULES:
             analyzeButton.disabled = false;
 
             analyzeButton.textContent = "ANALYZE IMAGE →";
+
         }
+
     }
+
 
     /* =====================================
        VERIFICATION HISTORY
@@ -749,11 +999,16 @@ IMPORTANT RULES:
                 localStorage.getItem(HISTORY_KEY) || "[]"
             );
 
-        } catch {
+        } catch (error) {
+
+            console.warn("History could not be read.", error);
 
             return [];
+
         }
+
     }
+
 
     function saveHistory(report) {
 
@@ -770,27 +1025,33 @@ IMPORTANT RULES:
             verdict: report.verdict,
 
             analysisDate: report.analysisDate
+
         });
 
         try {
 
             localStorage.setItem(
+
                 HISTORY_KEY,
+
                 JSON.stringify(history.slice(0, 50))
+
             );
 
         } catch (error) {
 
-            console.warn(
-                "History could not be saved.",
-                error
-            );
+            console.warn("History could not be saved.", error);
+
         }
 
         renderHistory();
+
     }
 
+
     function renderHistory() {
+
+        if (!historyList) return;
 
         const history = getHistory();
 
@@ -803,25 +1064,38 @@ IMPORTANT RULES:
         const filtered = history.filter(item => {
 
             const matchesSearch =
-                (item.filename || "").toLowerCase().includes(search) ||
-                (item.claim || "").toLowerCase().includes(search);
+
+                (item.filename || "")
+                    .toLowerCase()
+                    .includes(search) ||
+
+                (item.claim || "")
+                    .toLowerCase()
+                    .includes(search);
 
             const matchesFilter =
+
                 filter === "all" ||
                 item.verdict === filter;
 
             return matchesSearch && matchesFilter;
+
         });
 
         if (!filtered.length) {
 
             historyList.innerHTML = `
+
                 <div class="empty-history">
+
                     No verification records found.
+
                 </div>
+
             `;
 
             return;
+
         }
 
         historyList.innerHTML = filtered.map(item => `
@@ -830,9 +1104,13 @@ IMPORTANT RULES:
 
                 <div>
 
-                    <h3>${escapeHTML(item.filename)}</h3>
+                    <h3>
+                        ${escapeHTML(item.filename)}
+                    </h3>
 
-                    <p>${escapeHTML(item.verdict)}</p>
+                    <p>
+                        ${escapeHTML(item.verdict)}
+                    </p>
 
                     <p>
                         ${new Date(
@@ -856,7 +1134,9 @@ IMPORTANT RULES:
             </div>
 
         `).join("");
+
     }
+
 
     $("historySearch")?.addEventListener(
         "input",
@@ -867,6 +1147,7 @@ IMPORTANT RULES:
         "change",
         renderHistory
     );
+
 
     historyList?.addEventListener("click", event => {
 
@@ -888,7 +1169,9 @@ IMPORTANT RULES:
         );
 
         renderHistory();
+
     });
+
 
     /* =====================================
        DOWNLOAD VERIFICATION REPORT
@@ -897,15 +1180,21 @@ IMPORTANT RULES:
     downloadReport?.addEventListener("click", () => {
 
         if (!currentReport) {
+
             alert("No verification report is available.");
+
             return;
+
         }
 
         const report = currentReport;
 
+        const ai = report.aiAnalysis || {};
+
         const reportHTML = `
 
 <!DOCTYPE html>
+
 <html lang="en">
 
 <head>
@@ -917,40 +1206,57 @@ IMPORTANT RULES:
 <style>
 
 body {
+
     font-family: Arial, sans-serif;
+
     max-width: 850px;
+
     margin: 50px auto;
+
     padding: 25px;
+
     color: #35282B;
+
     line-height: 1.8;
+
+}
+
+h1, h2 {
+
+    color: #633C48;
+
 }
 
 h1 {
-    color: #633C48;
+
     letter-spacing: 4px;
+
 }
 
 h2 {
-    color: #633C48;
+
     border-bottom: 1px solid #E9DED5;
+
     padding-bottom: 8px;
+
 }
 
 .verdict {
+
     background: #F2D8B8;
+
     padding: 15px;
+
     color: #633C48;
+
     font-weight: bold;
+
 }
 
 p {
-    overflow-wrap: anywhere;
-}
 
-@media print {
-    body {
-        margin: 20px;
-    }
+    overflow-wrap: anywhere;
+
 }
 
 </style>
@@ -967,9 +1273,7 @@ p {
 
 <p>
 <strong>Analysis date:</strong>
-${escapeHTML(
-    new Date(report.analysisDate).toLocaleString()
-)}
+${escapeHTML(new Date(report.analysisDate).toLocaleString())}
 </p>
 
 <p>
@@ -988,29 +1292,57 @@ ${formatFileSize(report.fileSize)}
 </p>
 
 <div class="verdict">
+
 VERDICT:
-${escapeHTML(
-    report.verdict || "INSUFFICIENT EVIDENCE"
-)}
+${escapeHTML(report.verdict)}
+
 </div>
 
 <h2>Submitted Caption</h2>
 
-<p>
-${escapeHTML(report.caption || "Not provided")}
-</p>
+<p>${escapeHTML(report.caption || "Not provided")}</p>
 
 <h2>Submitted Claim</h2>
 
-<p>
-${escapeHTML(report.claim || "Not provided")}
-</p>
+<p>${escapeHTML(report.claim || "Not provided")}</p>
 
 <h2>Additional Context</h2>
 
+<p>${escapeHTML(report.context || "Not provided")}</p>
+
+<h2>AI Visual Assessment</h2>
+
+<p>${escapeHTML(ai.summary || "Not available")}</p>
+
+<h2>Visual Observations</h2>
+
+<ul>
+
+${(ai.observations || []).map(item =>
+
+    `<li>${escapeHTML(item)}</li>`
+
+).join("")}
+
+</ul>
+
+<h2>Claim Assessment</h2>
+
 <p>
-${escapeHTML(report.context || "Not provided")}
+${escapeHTML(ai.claimAssessment || "Not available")}
 </p>
+
+<h2>Evidence Limitations</h2>
+
+<ul>
+
+${(ai.limitations || []).map(item =>
+
+    `<li>${escapeHTML(item)}</li>`
+
+).join("")}
+
+</ul>
 
 <h2>Image Properties</h2>
 
@@ -1020,59 +1352,23 @@ ${report.metadata.width} × ${report.metadata.height}
 </p>
 
 <p>
-EXIF status:
+EXIF:
 ${escapeHTML(report.metadata.exifStatus)}
-</p>
-
-<p>
-Last modified:
-${escapeHTML(report.metadata.lastModified || "Unavailable")}
-</p>
-
-<h2>AI Visual Assessment</h2>
-
-<p>
-${escapeHTML(
-    report.aiAnalysis?.summary ||
-    "No AI summary available."
-)}
-</p>
-
-<h2>Claim Assessment</h2>
-
-<p>
-${escapeHTML(
-    report.aiAnalysis?.claimAssessment ||
-    "No claim assessment available."
-)}
-</p>
-
-<h2>Analysis Limitations</h2>
-
-<p>
-${
-    (
-        report.aiAnalysis?.limitations || [
-            "AI visual analysis is not independent verification.",
-            "Reverse image search and external web evidence were not performed."
-        ]
-    ).map(escapeHTML).join("<br>")
-}
-</p>
-
-<p>
-No conclusion about image authenticity, manipulation or origin
-can be established from these results.
 </p>
 
 <h2>Methodology</h2>
 
 <p>
-Browser-based file validation and image dimension inspection.
+Browser-based image inspection and Gemini AI visual assessment.
 </p>
 
 <p>
-This report is not an independent confirmation of authenticity.
+Reverse image search and independent external fact-checking
+were not performed.
+</p>
+
+<p>
+AI visual assessment is not proof of image authenticity.
 </p>
 
 <hr>
@@ -1084,13 +1380,15 @@ This report is not an independent confirmation of authenticity.
 </body>
 
 </html>
+
         `;
 
         const blob = new Blob(
+
             [reportHTML],
-            {
-                type: "text/html;charset=utf-8"
-            }
+
+            { type: "text/html;charset=utf-8" }
+
         );
 
         const url = URL.createObjectURL(blob);
@@ -1099,8 +1397,7 @@ This report is not an independent confirmation of authenticity.
 
         link.href = url;
 
-        link.download =
-            "TruthLens_Verification_Report.html";
+        link.download = "TruthLens_Verification_Report.html";
 
         document.body.appendChild(link);
 
@@ -1108,8 +1405,12 @@ This report is not an independent confirmation of authenticity.
 
         link.remove();
 
-        URL.revokeObjectURL(url);
+        setTimeout(() => {
+            URL.revokeObjectURL(url);
+        }, 1000);
+
     });
+
 
     /* =====================================
        INITIALIZATION
@@ -1120,5 +1421,7 @@ This report is not an independent confirmation of authenticity.
     renderHistory();
 
     showEmptyResults();
+
+    console.log("TruthLens is ready.");
 
 });
