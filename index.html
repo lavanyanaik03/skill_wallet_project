@@ -1,39 +1,61 @@
+?variant="standard" id="73184" title="TruthLens - Complete index.html"}
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#4E1221">
+<meta name="description" content="TruthLens - See beyond the image. Investigate visual authenticity and misinformation.">
 
-    <meta name="theme-color" content="#FBF7F1">
-    <meta name="description" content="TruthLens - AI-powered image verification and misinformation analysis.">
+<title>TruthLens | See Beyond the Image</title>
 
-    <title>TruthLens | See Beyond the Image</title>
+<link rel="icon" href="assets/logo.png">
+<link rel="stylesheet" href="style.css">
 
-    <link rel="icon" href="assets/truth%20logo.png">
-    <link rel="stylesheet" href="style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
-    <script src="config.js" defer></script>
+<script src="config.js" defer></script>
 <script type="module" src="script.js"></script>
 </head>
 
 <body>
 
-<!-- NAVIGATION -->
+<!-- WELCOME SCREEN -->
+<div class="welcome-screen" id="welcomeScreen">
+    <div class="welcome-glow"></div>
 
+    <div class="welcome-content">
+        <div class="welcome-eye" id="welcomeEye">
+            <div class="eye-white">
+                <div class="eye-iris">
+                    <div class="eye-pupil"></div>
+                </div>
+            </div>
+        </div>
+
+        <img src="assets/logo.png" alt="TruthLens Logo" class="welcome-logo">
+
+        <h1>TRUTHLENS</h1>
+        <p>NOT EVERYTHING YOU SEE IS TRUE.</p>
+
+        <button type="button" id="enterSite" class="welcome-button">
+            ENTER THE WORLD OF TRUTH <span>→</span>
+        </button>
+    </div>
+</div>
+
+<!-- NAVIGATION -->
 <header class="navbar">
     <a href="#home" class="brand">
-        <img src="assets/truth%20logo.png" alt="TruthLens official logo">
+        <img src="assets/logo.png" alt="TruthLens logo">
         <span>TRUTHLENS</span>
     </a>
 
-    <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">
-        ☰
-    </button>
+    <button class="menu-toggle" id="menuToggle"
+        aria-label="Toggle navigation" aria-expanded="false">☰</button>
 
     <nav class="nav-links" id="navLinks">
         <a href="#home">Home</a>
@@ -41,20 +63,17 @@
         <a href="#how-it-works">How It Works</a>
         <a href="#history">History</a>
         <a href="#about">About</a>
-        <a href="#verify" class="nav-button">Start Verification</a>
+        <a href="#verify" class="nav-button">Start Verification ↗</a>
     </nav>
 </header>
 
-
 <main>
 
-<!-- HERO SECTION -->
-
+<!-- HOME -->
 <section class="hero" id="home">
 
     <div class="hero-content">
-
-        <span class="eyebrow">INTELLIGENCE • AUTHENTICITY • EVIDENCE</span>
+        <span class="eyebrow">INTELLIGENCE · AUTHENTICITY · EVIDENCE</span>
 
         <h1>
             Not Everything<br>
@@ -64,40 +83,38 @@
         <p class="hero-tagline">SEE BEYOND THE IMAGE.</p>
 
         <p class="hero-description">
-            In a world where images can deceive, discover the story
-            behind every visual. Examine photographs, investigate
-            captions and uncover evidence with intelligent
-            image verification.
+            In a world where images can deceive, look beyond the surface.
+            Investigate photographs, examine digital evidence and discover
+            what may be hiding behind the pixels.
         </p>
 
         <div class="hero-actions">
-            <a href="#verify" class="button-primary">
-                Verify an Image →
-            </a>
-
-            <a href="#how-it-works" class="button-secondary">
-                Discover How It Works
-            </a>
+            <a href="#verify" class="button-primary">Verify an Image →</a>
+            <a href="#how-it-works" class="button-secondary">Discover How It Works</a>
         </div>
 
         <div class="hero-note">
-            Evidence-based analysis · Transparent results · Responsible AI
+            Evidence-led analysis · Intelligent investigation · Transparency
         </div>
-
     </div>
 
     <div class="hero-visual">
-        <img src="assets/truth%20logo.png" alt="TruthLens emblem">
+        <div class="hero-eye-frame">
+            <div class="hero-eye">
+                <div class="hero-eye-iris">
+                    <div class="hero-eye-pupil"></div>
+                </div>
+            </div>
+        </div>
+
+        <img src="assets/logo.png" alt="TruthLens emblem">
         <span>THE ART OF SEEING THE TRUTH</span>
     </div>
 
 </section>
 
-
 <!-- INTRODUCTION -->
-
 <section class="intro-section">
-
     <span class="section-label">THE NEED FOR TRUTH</span>
 
     <h2>
@@ -106,203 +123,113 @@
     </h2>
 
     <p>
-        Manipulated photographs, recycled visuals and misleading
-        captions can distort reality. TruthLens brings together
-        image intelligence and evidence retrieval to help investigate
-        what digital visuals really represent.
+        Manipulated photographs, recycled visuals and misleading captions
+        can distort reality. TruthLens brings together AI-powered visual
+        analysis and available evidence to help investigate digital images.
     </p>
-
 </section>
 
-
-<!-- IMAGE VERIFICATION -->
-
+<!-- VERIFICATION -->
 <section class="verify-section" id="verify">
 
     <div class="section-heading">
         <span class="section-label">THE VERIFICATION STUDIO</span>
         <h2>Examine the Evidence.</h2>
-        <p>Begin with an image. Investigate its story.</p>
+        <p>One image. One investigation. A clearer perspective.</p>
     </div>
 
     <div class="verification-container">
 
-        <!-- IMAGE UPLOAD -->
-
         <div class="form-group">
-
-            <label class="form-label">01 / UPLOAD IMAGE</label>
+            <label class="form-label">01 / SELECT YOUR IMAGE</label>
 
             <div class="upload-box" id="uploadBox">
 
-                <input
-                    type="file"
-                    id="imageInput"
-                    accept="image/jpeg,image/png,image/webp"
-                    hidden
-                >
+                <input type="file" id="imageInput"
+                    accept="image/jpeg,image/png,image/webp" hidden>
+
+                <input type="file" id="cameraInput"
+                    accept="image/*" capture="environment" hidden>
 
                 <div id="uploadPlaceholder">
-                    <div class="upload-symbol">＋</div>
+                    <div class="upload-symbol">◎</div>
 
-                    <h3>Place your image here</h3>
+                    <h3>Bring your image into focus.</h3>
+                    <p>Choose an image from your device or capture one directly.</p>
 
-                    <p>Drag and drop or browse your device</p>
+                    <div class="upload-actions">
+                        <button type="button" class="browse-button" id="browseButton">
+                            Choose from Files
+                        </button>
 
-                    <button type="button" class="browse-button" id="browseButton">
-                        Upload Image
-                    </button>
+                        <button type="button" class="camera-button" id="cameraButton">
+                            Capture with Camera
+                        </button>
+                    </div>
 
                     <small>JPG · PNG · WEBP · Maximum 10 MB</small>
                 </div>
 
                 <div class="image-preview" id="imagePreview" hidden>
-                    <img id="previewImage" alt="Uploaded image preview">
+                    <img id="previewImage" alt="Selected image preview">
 
                     <div class="preview-actions">
                         <span id="fileName"></span>
-
-                        <button type="button" id="removeImage">
-                            Remove Image
-                        </button>
+                        <button type="button" id="removeImage">Remove Image</button>
                     </div>
                 </div>
-
             </div>
-
         </div>
 
-
-        <!-- CAPTION INPUT -->
-
         <div class="form-group">
-
             <label class="form-label" for="captionInput">
                 02 / ORIGINAL CAPTION
             </label>
 
-            <textarea
-                id="captionInput"
-                maxlength="2000"
-                placeholder="Enter the original caption associated with this image..."
-            ></textarea>
+            <textarea id="captionInput" maxlength="2000"
+                placeholder="Enter the original caption associated with this image..."></textarea>
 
             <div class="character-count">
                 <span id="captionCount">0</span> / 2000
             </div>
-
         </div>
 
-
-        <!-- CLAIM INPUT -->
-
-        <div class="form-group">
-
-            <label class="form-label" for="claimInput">
-                03 / CLAIM TO VERIFY
-            </label>
-
-            <textarea
-                id="claimInput"
-                maxlength="2000"
-                placeholder="What does this image claim to show? Enter the statement you want to verify..."
-            ></textarea>
-
-            <div class="character-count">
-                <span id="claimCount">0</span> / 2000
-            </div>
-
-        </div>
-
-
-        <!-- OPTIONAL CONTEXT -->
-
-        <div class="form-group">
-
-            <label class="form-label" for="contextInput">
-                04 / ADDITIONAL CONTEXT (OPTIONAL)
-            </label>
-
-            <textarea
-                id="contextInput"
-                maxlength="1000"
-                placeholder="Add any additional information that may help the investigation..."
-            ></textarea>
-
-        </div>
-
-
-        <!-- ANALYSIS OPTIONS -->
-
-        <div class="form-group">
-
-            <label class="form-label">05 / ANALYSIS PARAMETERS</label>
+        <!-- Kept for compatibility with the existing script.
+             These fields are not displayed to the user. -->
+        <div hidden aria-hidden="true">
+            <textarea id="claimInput"></textarea>
+            <textarea id="contextInput"></textarea>
 
             <div class="analysis-options">
-
-                <label>
-                    <input type="checkbox" name="analysis" value="visual" checked>
-                    Visual Analysis
-                </label>
-
-                <label>
-                    <input type="checkbox" name="analysis" value="metadata" checked>
-                    EXIF Metadata
-                </label>
-
-                <label>
-                    <input type="checkbox" name="analysis" value="caption" checked>
-                    Caption Verification
-                </label>
-
-                <label>
-                    <input type="checkbox" name="analysis" value="ocr" checked>
-                    OCR Text Extraction
-                </label>
-
-                <label>
-                    <input type="checkbox" name="analysis" value="historical" checked>
-                    Historical Context
-                </label>
-
-                <label>
-                    <input type="checkbox" name="analysis" value="geographical" checked>
-                    Geographical Analysis
-                </label>
-
-                <label>
-                    <input type="checkbox" name="analysis" value="web" checked>
-                    Web Evidence Retrieval
-                </label>
-
+                <input type="checkbox" name="analysis" value="visual" checked>
+                <input type="checkbox" name="analysis" value="metadata" checked>
+                <input type="checkbox" name="analysis" value="caption" checked>
+                <input type="checkbox" name="analysis" value="ocr" checked>
+                <input type="checkbox" name="analysis" value="historical" checked>
+                <input type="checkbox" name="analysis" value="geographical" checked>
+                <input type="checkbox" name="analysis" value="web" checked>
             </div>
-
         </div>
-
 
         <button type="button" class="analyze-button" id="analyzeButton">
             ANALYZE IMAGE →
         </button>
 
         <p class="privacy-note">
-            Your image will only be processed through configured
-            verification services. Review the privacy policy before
-            submitting sensitive material.
+            Your image is processed using the verification services
+            configured for TruthLens.
         </p>
 
     </div>
-
 </section>
 
-
 <!-- ANALYSIS PROCESS -->
-
 <section class="analysis-section" id="analysis">
 
     <div class="section-heading">
         <span class="section-label">THE INVESTIGATION</span>
         <h2>Examining Every Detail.</h2>
-        <p>Follow the verification process.</p>
+        <p>Follow the stages of your image investigation.</p>
     </div>
 
     <div class="analysis-container">
@@ -311,7 +238,7 @@
             <span>01</span>
             <div>
                 <h3>Image Inspection</h3>
-                <p>Examining the submitted visual.</p>
+                <p>Examining the submitted image.</p>
             </div>
             <span class="stage-status">Pending</span>
         </div>
@@ -320,7 +247,7 @@
             <span>02</span>
             <div>
                 <h3>Visual Analysis</h3>
-                <p>Investigating visual inconsistencies.</p>
+                <p>Investigating visual characteristics.</p>
             </div>
             <span class="stage-status">Pending</span>
         </div>
@@ -337,8 +264,8 @@
         <div class="analysis-stage" data-stage="claims">
             <span>04</span>
             <div>
-                <h3>Caption & Claim Extraction</h3>
-                <p>Identifying verifiable factual statements.</p>
+                <h3>Caption Examination</h3>
+                <p>Examining the submitted caption.</p>
             </div>
             <span class="stage-status">Pending</span>
         </div>
@@ -347,7 +274,7 @@
             <span>05</span>
             <div>
                 <h3>Evidence Retrieval</h3>
-                <p>Searching for supporting information.</p>
+                <p>Searching available external information.</p>
             </div>
             <span class="stage-status">Pending</span>
         </div>
@@ -356,47 +283,40 @@
             <span>06</span>
             <div>
                 <h3>Verification Assessment</h3>
-                <p>Evaluating the available evidence.</p>
+                <p>Evaluating the analysis findings.</p>
             </div>
             <span class="stage-status">Pending</span>
         </div>
 
     </div>
-
 </section>
 
-
 <!-- RESULTS -->
-
 <section class="results-section" id="results">
 
     <div class="section-heading">
         <span class="section-label">THE FINDINGS</span>
         <h2>Verification Results.</h2>
-        <p>An explainable assessment based on available evidence.</p>
+        <p>Your image investigation results.</p>
     </div>
 
     <div id="resultsContainer">
-
         <div class="empty-results">
             <span>◎</span>
             <h3>Awaiting Verification</h3>
-            <p>Your findings will appear here after an actual analysis.</p>
+            <p>Your findings will appear here after an analysis.</p>
         </div>
-
     </div>
 
 </section>
 
-
 <!-- EVIDENCE -->
-
 <section class="evidence-section" id="evidence">
 
     <div class="section-heading">
         <span class="section-label">BEHIND THE VERDICT</span>
         <h2>Transparency Through Evidence.</h2>
-        <p>Every conclusion deserves an explanation.</p>
+        <p>Explore the different aspects of image investigation.</p>
     </div>
 
     <div class="evidence-grid">
@@ -404,52 +324,49 @@
         <article class="evidence-card">
             <span>01</span>
             <h3>Visual Evidence</h3>
-            <p>Investigate visual inconsistencies and manipulation indicators.</p>
+            <p>Examine visual characteristics and possible manipulation indicators.</p>
         </article>
 
         <article class="evidence-card">
             <span>02</span>
             <h3>EXIF Metadata</h3>
-            <p>Examine available image properties and metadata.</p>
+            <p>Inspect available image properties and embedded metadata.</p>
         </article>
 
         <article class="evidence-card">
             <span>03</span>
             <h3>Source Discovery</h3>
-            <p>Investigate original appearances and external sources.</p>
+            <p>Investigate available external references and image sources.</p>
         </article>
 
         <article class="evidence-card">
             <span>04</span>
             <h3>OCR Findings</h3>
-            <p>Extract and examine text embedded in photographs.</p>
+            <p>Examine text embedded within the submitted photograph.</p>
         </article>
 
         <article class="evidence-card">
             <span>05</span>
             <h3>Historical Context</h3>
-            <p>Investigate dates and possible recycled photographs.</p>
+            <p>Explore available information about dates and events.</p>
         </article>
 
         <article class="evidence-card">
             <span>06</span>
             <h3>Geographical Context</h3>
-            <p>Examine available geographical and contextual information.</p>
+            <p>Investigate geographical clues and contextual information.</p>
         </article>
 
     </div>
-
 </section>
 
-
 <!-- HOW IT WORKS -->
-
 <section class="how-section" id="how-it-works">
 
     <div class="section-heading">
         <span class="section-label">A CLEARER PERSPECTIVE</span>
         <h2>How TruthLens Works.</h2>
-        <p>Four steps towards informed verification.</p>
+        <p>Four steps towards informed image investigation.</p>
     </div>
 
     <div class="steps-grid">
@@ -457,34 +374,31 @@
         <article class="step-card">
             <span>01</span>
             <h3>Upload</h3>
-            <p>Submit the photograph you want to investigate.</p>
+            <p>Choose an image from your device or capture it using your camera.</p>
         </article>
 
         <article class="step-card">
             <span>02</span>
-            <h3>Describe</h3>
-            <p>Provide its original caption and associated claim.</p>
+            <h3>Provide the Caption</h3>
+            <p>Enter the original caption associated with the photograph.</p>
         </article>
 
         <article class="step-card">
             <span>03</span>
             <h3>Investigate</h3>
-            <p>Examine visual information and available evidence.</p>
+            <p>Let the configured AI and evidence services examine the image.</p>
         </article>
 
         <article class="step-card">
             <span>04</span>
             <h3>Understand</h3>
-            <p>Receive an explainable, evidence-based assessment.</p>
+            <p>Explore the findings and the evidence behind the assessment.</p>
         </article>
 
     </div>
-
 </section>
 
-
 <!-- HISTORY -->
-
 <section class="history-section" id="history">
 
     <div class="section-heading">
@@ -496,11 +410,8 @@
     <div class="history-container">
 
         <div class="history-toolbar">
-            <input
-                type="search"
-                id="historySearch"
-                placeholder="Search verification history..."
-            >
+            <input type="search" id="historySearch"
+                placeholder="Search verification history...">
 
             <select id="historyFilter">
                 <option value="all">All Results</option>
@@ -518,37 +429,29 @@
         </div>
 
     </div>
-
 </section>
 
-
 <!-- REPORT -->
-
 <section class="report-section" id="report">
 
     <div class="report-content">
-
         <span class="section-label">DOCUMENTATION</span>
 
         <h2>Evidence, Preserved.</h2>
 
         <p>
             Access a structured verification report containing
-            the findings, supporting sources, methodology and
-            limitations of each investigation.
+            the findings and available supporting information.
         </p>
 
         <button class="button-primary" id="downloadReport" disabled>
             Download Report ↓
         </button>
-
     </div>
 
 </section>
 
-
 <!-- ABOUT -->
-
 <section class="about-section" id="about">
 
     <div class="section-heading">
@@ -566,65 +469,52 @@
         </p>
 
         <p>
-            TruthLens proposes an AI-powered multimodal verification
-            system combining computer vision, EXIF metadata analysis,
-            NLP-based claim extraction and web-based evidence retrieval.
+            TruthLens is an AI-powered image investigation project
+            combining computer vision, metadata inspection and
+            available external evidence.
         </p>
 
         <p>
-            Its objective is to provide transparent, explainable
-            assessments that help users examine digital information
-            responsibly.
+            Its objective is to help users examine digital information
+            through transparent and explainable analysis.
         </p>
 
     </div>
-
 </section>
 
-
 <!-- DISCLAIMER -->
-
 <section class="disclaimer-section">
-
     <h3>Our Commitment to Responsible Verification</h3>
 
     <p>
-        Automated analysis cannot guarantee authenticity.
-        TruthLens distinguishes available evidence from AI-generated
-        interpretations and communicates uncertainty when a reliable
-        conclusion cannot be established.
+        AI-generated scores and automated analysis cannot guarantee
+        authenticity. TruthLens presents findings based on the
+        capabilities and evidence available to its configured services.
     </p>
-
 </section>
 
 </main>
 
-
 <!-- FOOTER -->
-
 <footer class="footer">
 
     <div class="footer-brand">
-
-        <img src="assets/truth%20logo.png" alt="TruthLens official logo">
-
+        <img src="assets/logo.png" alt="TruthLens logo">
         <h2>TRUTHLENS</h2>
-
         <p>SEE BEYOND THE IMAGE.</p>
-
     </div>
 
     <div class="footer-links">
         <a href="#home">Home</a>
         <a href="#verify">Verify Image</a>
+        <a href="#how-it-works">How It Works</a>
         <a href="#about">About</a>
         <a href="#history">History</a>
     </div>
 
     <p class="footer-disclaimer">
         TruthLens is an evidence-based image investigation project.
-        Results should be interpreted with their supporting evidence
-        and stated limitations.
+        Results should be interpreted alongside their supporting evidence.
     </p>
 
     <div class="copyright">
@@ -633,5 +523,52 @@
 
 </footer>
 
+<script>
+/* WELCOME SCREEN */
+const welcomeScreen = document.getElementById("welcomeScreen");
+const enterSite = document.getElementById("enterSite");
+const welcomeEye = document.getElementById("welcomeEye");
+
+enterSite.addEventListener("click", () => {
+    welcomeEye.classList.add("eye-look");
+    welcomeScreen.classList.add("welcome-exit");
+
+    setTimeout(() => {
+        welcomeScreen.style.display = "none";
+        document.body.classList.add("site-entered");
+    }, 1100);
+});
+
+/* CAMERA UPLOAD */
+const cameraButton = document.getElementById("cameraButton");
+const cameraInput = document.getElementById("cameraInput");
+const imageInput = document.getElementById("imageInput");
+
+cameraButton.addEventListener("click", () => {
+    cameraInput.click();
+});
+
+cameraInput.addEventListener("change", () => {
+    const file = cameraInput.files && cameraInput.files[0];
+
+    if (!file) return;
+
+    const transfer = new DataTransfer();
+    transfer.items.add(file);
+
+    imageInput.files = transfer.files;
+    imageInput.dispatchEvent(new Event("change", { bubbles: true }));
+
+    cameraInput.value = "";
+});
+
+/* MOUSE INTERACTION */
+document.addEventListener("mousemove", event => {
+    document.documentElement.style.setProperty("--mouse-x", event.clientX + "px");
+    document.documentElement.style.setProperty("--mouse-y", event.clientY + "px");
+});
+</script>
+
 </body>
 </html>
+```
